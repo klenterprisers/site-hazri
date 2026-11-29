@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d63">
-<title>Site Hazri</title>
+<title>KLERP</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -72,7 +72,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
 <body>
 <div class="app">
   <header>
-    <h1>Site Hazri</h1>
+    <h1>KLERP</h1>
     <div class="clock"><b id="clk">--:--</b><span id="dte">India time</span></div>
   </header>
   <div class="demo" id="demoBar" hidden>Demo mode: sample employees and sites, data stays on this phone. Try code KLE00015.</div>
@@ -90,7 +90,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
       <button class="btn teal" id="goCode">Continue</button>
       <div class="spacer"></div>
       <p class="note">Shared phone? Each person enters their own code. The app returns to this screen after every attendance.</p>
-      <div class="msg info" id="getApp" hidden>Use the Site Hazri Android app. It blocks fake GPS. Download: <a id="apkLink" href="#" target="_blank" rel="noopener">site-hazri.apk</a></div>
+      <div class="msg info" id="getApp" hidden>Use the KLERP Android app. It blocks fake GPS. Download: <a id="apkLink" href="#" target="_blank" rel="noopener">klerp.apk</a></div>
       <a class="link" href="#" id="resetDemo" hidden>Reset demo data</a>
     </section>
 
@@ -147,7 +147,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzULB0B-dyyDaU4jdcBgxPy
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
 /* ========================================================================================= */
 
-const APK_URL = 'https://github.com/klenterprisers/site-hazri/releases/latest/download/site-hazri.apk';
+const APK_URL = 'https://github.com/klenterprisers/site-hazri/releases/latest/download/klerp.apk';
 const $ = id => document.getElementById(id);
 const DEMO = !API_URL;
 const NATIVE = window.HazriNative || null;   // present only inside the Site Hazri Android app
@@ -185,7 +185,7 @@ function tick() {
     drawSlots('slotBox');
     const s = openSlot();
     $('slotMsg').innerHTML = !cfg ? '' : s ? `<div class="msg ok">${esc(s.name)} attendance is open until ${fmt12(s.end)}.</div>`
-      : `<div class="msg warn">Attendance is closed now. It opens ${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}.</div>`;
+      : `<div class="msg warn">Attendance counts only ${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}. Entries at other times are saved but not counted.</div>`;
   }
 }
 
@@ -269,7 +269,7 @@ function curSite() { return cfg.sites.find(s => s.state === $('state').value && 
 
 function checkReady() {
   if (mockDetected) {
-    msg('gpsMsg', 'bad', 'Fake GPS app detected on this phone. Turn off or uninstall the fake location app, then close and reopen Site Hazri.');
+    msg('gpsMsg', 'bad', 'Fake GPS app detected on this phone. Turn off or uninstall the fake location app, then close and reopen KLERP.');
     $('goCam').disabled = true; return;
   }
   const s = curSite(), slot = openSlot();
@@ -282,7 +282,7 @@ function checkReady() {
   }
   if (!s) ok = false;
   if (emp.enrolled) {
-    if (!slot) { msg('siteErr', 'warn', 'Attendance is closed now. Come back in the next time window.'); ok = false; }
+    if (!slot) msg('siteErr', 'warn', `Outside attendance time (${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}). Your photo will be saved but NOT counted as attendance.`);
     else if (emp.doneToday.includes(slot.name)) { msg('siteErr', 'ok', `${slot.name} attendance is already marked today.`); ok = false; }
     else msg('siteErr');
   } else msg('siteErr', 'info', 'First time: we will save your face once. Look straight at the camera in good light.');
@@ -298,7 +298,7 @@ function startGps() {
       let o = {};
       try { o = JSON.parse(NATIVE.getLocation()); } catch (e) {}
       if (o.mock) { mockDetected = true; pos = null; return checkReady(); }
-      if (!o.perm) return msg('gpsMsg', 'bad', 'Location permission is off. Allow location for Site Hazri in phone settings.');
+      if (!o.perm) return msg('gpsMsg', 'bad', 'Location permission is off. Allow location for KLERP in phone settings.');
       if (o.lat == null) return msg('gpsMsg', 'info', o.gpsOn === false ? 'Turn ON location (GPS) on this phone.' : 'Getting your GPS location… stay in open sky.');
       const first = !pos;
       pos = { lat: o.lat, lng: o.lng, acc: o.acc };
@@ -398,6 +398,8 @@ async function capture() {
     } else {
       const r = await api('checkin', { code: emp.code, state: s.state, site: s.site, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor, live: true, photo });
       if (!r.ok) return fail('Attendance not accepted', r.error, photo);
+      if (r.counted === false) return result(false, 'Saved, not counted', `Time now is ${esc(fmt12(r.time))}. Attendance counts only ${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}.`, photo,
+        [['Name', r.name], ['Code', r.code], ['Site', r.site]], 'Next person', resetAll);
       result(true, 'Attendance marked', '', photo, [['Name', r.name], ['Code', r.code], ['Slot', r.slot], ['Time', fmt12(r.time) + ', ' + r.date],
         ['Site', r.site], ['Distance', r.distanceKm + ' km from centre'], ['Face match', r.match + '%']]);
     }

@@ -1,6 +1,6 @@
 // Site Hazri service worker: lets the app install on the home screen and open fast.
 // Attendance itself always goes to the server (never cached).
-const CACHE = 'site-hazri-v2';
+const CACHE = 'site-hazri-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
