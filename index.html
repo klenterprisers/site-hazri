@@ -214,22 +214,33 @@ async function boot() {
   $('demoBar').hidden = !DEMO; $('resetDemo').hidden = !DEMO;
   $('getApp').hidden = !!NATIVE || DEMO; $('apkLink').href = APK_URL;
   if (NATIVE) $('code').placeholder = 'KLE00015';
-  try {
-    cfg = await api('config');
-    offset = new Date(cfg.serverTime).getTime() - Date.now();
-  } catch (e) { msg('codeErr', 'bad', 'Cannot reach the server. Check mobile data and reopen the app.'); }
   tick();
+  await loadConfig();
   if (!boot.started) { boot.started = true; setInterval(tick, 15000); }
   loadModels();
 }
 
+// Loads settings from the server once; a second call while loading waits for the same request
+let cfgLoading = null;
+function loadConfig() {
+  if (cfg) return Promise.resolve(cfg);
+  if (!cfgLoading) cfgLoading = withTimeout(api('config'), 30000)
+    .then(c => { if (!c || !c.ok) throw new Error('bad config'); cfg = c; offset = new Date(c.serverTime).getTime() - Date.now(); msg('codeErr'); tick(); return c; })
+    .catch(() => { msg('codeErr', 'bad', 'Cannot reach the server. Check mobile data and try again.'); return null; })
+    .finally(() => { cfgLoading = null; });
+  return cfgLoading;
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('Server is slow. Check mobile data and try again.')), ms))]);
+
 $('goCode').onclick = async () => {
   const code = $('code').value.toUpperCase().replace(/\s+/g, '');
   if (!code) return msg('codeErr', 'bad', 'Enter your employee code.');
-  if (!cfg) return boot();
-  $('goCode').disabled = true; $('goCode').innerHTML = '<span class="spin"></span>Checking…';
+  if ($('goCode').disabled) return;
+  $('goCode').disabled = true; $('goCode').innerHTML = '<span class="spin"></span>' + (cfg ? 'Checking…' : 'Connecting…');
+  if (!cfg && !(await loadConfig())) { $('goCode').disabled = false; $('goCode').textContent = 'Continue'; return; }
+  $('goCode').innerHTML = '<span class="spin"></span>Checking…';
   try {
-    const r = await api('lookup', { code });
+    const r = await withTimeout(api('lookup', { code }), 30000);
     if (!r.ok) return msg('codeErr', 'bad', r.error);
     emp = r; msg('codeErr');
     openSite();
