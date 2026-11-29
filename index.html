@@ -92,7 +92,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
       <p class="note">Shared phone? Each person enters their own code. The app returns to this screen after every attendance.</p>
       <div class="msg info" id="getApp" hidden>Use the KLERP Android app. It blocks fake GPS. Download: <a id="apkLink" href="#" target="_blank" rel="noopener">klerp.apk</a></div>
       <a class="link" href="#" id="resetDemo" hidden>Reset demo data</a>
-      <p class="note" id="ver">Web v5</p>
+      <p class="note" id="ver">Web v6</p>
     </section>
 
     <!-- 2. Choose state + site -->
@@ -225,7 +225,7 @@ function resetAll() {
 async function boot() {
   $('demoBar').hidden = !DEMO; $('resetDemo').hidden = !DEMO;
   $('getApp').hidden = !!NATIVE || DEMO; $('apkLink').href = APK_URL;
-  $('ver').textContent = 'Web v5 · ' + APP_VER + ' · ' + deviceId;
+  $('ver').textContent = 'Web v6 · ' + APP_VER + ' · ' + deviceId;
   if (NATIVE) $('code').placeholder = 'KLE00015';
   tick();
   await loadConfig();
@@ -301,7 +301,7 @@ function checkReady() {
   if (!pos) { msg('gpsMsg', 'info', 'Getting your GPS location… keep location ON.'); ok = false; }
   else if (s) {
     const d = km(pos.lat, pos.lng, s.lat, s.lng);
-    if (d > s.radiusKm && !DEMO) { msg('gpsMsg', 'bad', `You are ${d.toFixed(1)} km from this site. You must be within ${s.radiusKm} km.`); ok = false; }
+    if (d > s.radiusKm && !DEMO) { msg('gpsMsg', 'bad', `You are ${d.toFixed(1)} km from this site. You must be within ${s.radiusKm} km. Your location: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`); ok = false; }
     else msg('gpsMsg', d > s.radiusKm ? 'warn' : 'ok', `${d > s.radiusKm ? 'Demo: outside area, ' : 'Inside site area, '}${d.toFixed(1)} km from site centre · GPS ±${Math.round(pos.acc)} m`);
   }
   if (!s) ok = false;
@@ -309,7 +309,11 @@ function checkReady() {
     if (!slot) msg('siteErr', 'warn', `Outside attendance time (${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}). Your photo will be saved but NOT counted as attendance.`);
     else if (emp.doneToday.includes(slot.name)) { msg('siteErr', 'ok', `${slot.name} attendance is already marked today.`); ok = false; }
     else msg('siteErr');
-  } else msg('siteErr', 'info', 'First time: we will save your face once. Look straight at the camera in good light.');
+  } else {
+    // Face registration works anywhere; site area and time apply only to attendance
+    msg('siteErr', 'info', 'First time: we will save your face once. You can do this anywhere. Look straight at the camera in good light.');
+    ok = true;
+  }
   $('goCam').disabled = !ok;
 }
 
