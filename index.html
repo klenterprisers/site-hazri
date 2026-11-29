@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d63">
+<title>Site Hazri</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--teal:#0b5d63;--teal2:#e6f1f1;--orange:#e45f12;--ink:#15181c;--mute:#5b6669;--line:#d6dede;--ok:#1d7a3e;--okbg:#e7f4ec;--bad:#b3261e;--badbg:#fdecea;--warnbg:#fff1e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.1;margin:0}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:26px;letter-spacing:.3px}
+.clock{text-align:right;font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
+.clock b{display:block;font-size:20px;font-family:"Barlow Semi Condensed",sans-serif}
+main{flex:1;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+section[hidden]{display:none!important}
+section{display:flex;flex-direction:column;gap:14px;flex:1}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input,select{width:100%;font:500 18px Inter,sans-serif;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:56px}
+input:focus,select:focus{outline:none;border-color:var(--teal)}
+#code{text-transform:uppercase;letter-spacing:2px;font-size:24px;text-align:center;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700}
+.btn{border:0;border-radius:16px;background:var(--orange);color:#fff;font:700 21px "Barlow Semi Condensed",sans-serif;min-height:62px;width:100%;cursor:pointer;letter-spacing:.3px}
+.btn.teal{background:var(--teal)}
+.btn.line{background:#fff;color:var(--ink);border:2px solid var(--line);font-size:18px;min-height:52px}
+.btn:disabled{background:#c5cccc;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible{outline:3px solid #4fc3c9;outline-offset:2px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.slot strong{white-space:nowrap;font-size:18px}
+.slot{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.slot small{display:block;color:var(--mute);font-size:13px}
+.slot strong{font-family:"Barlow Semi Condensed",sans-serif;font-size:20px;font-variant-numeric:tabular-nums}
+.slot.open{border-color:var(--orange);background:var(--warnbg)}
+.slot.done{border-color:var(--ok);background:var(--okbg)}
+.tag{font-size:13px;font-weight:600}
+.msg{border-radius:14px;padding:12px 14px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.msg::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:currentColor;margin-top:7px}
+.msg.ok{background:var(--okbg);color:#14502b}.msg.bad{background:var(--badbg);color:#8c1d16}.msg.info{background:var(--teal2);color:#0b4448}.msg.warn{background:var(--warnbg);color:#8a3a0b}
+.who{background:var(--teal2);border-radius:14px;padding:12px 14px}
+.who b{font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;display:block}
+.who span{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);text-align:center}
+.spacer{flex:1}
+a.link{color:var(--teal);font-weight:600;text-align:center;padding:10px;display:block}
+.cam{position:relative;border-radius:20px;overflow:hidden;background:#111;aspect-ratio:3/4;width:100%}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.oval{position:absolute;left:50%;top:44%;width:52%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:4px dashed rgba(255,255,255,.75);border-radius:50%;pointer-events:none;transition:border-color .2s}
+.oval.seen{border-style:solid;border-color:#ffd15c}.oval.ok{border-style:solid;border-color:#5fd38a}
+.camtip{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:10px 12px;text-align:center;font-weight:600;font-size:17px}
+.camtop{position:absolute;left:10px;right:10px;top:10px;color:#fff;font-size:13px;text-align:center;text-shadow:0 1px 3px #000}
+.res{text-align:center;display:grid;gap:10px;justify-items:center;padding-top:10px}
+.res .ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:54px;font-weight:700}
+.res.ok .ic{background:var(--ok)}.res.bad .ic{background:var(--bad)}
+.res h2{font-size:30px}
+.res img{width:160px;border-radius:12px;border:2px solid var(--line)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:left;width:100%;font-size:15px;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.demo{background:#fff4c2;color:#5c4400;font-size:13px;text-align:center;padding:6px 16px}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Site Hazri</h1>
+    <div class="clock"><b id="clk">--:--</b><span id="dte">India time</span></div>
+  </header>
+  <div class="demo" id="demoBar" hidden>Demo mode: sample employees and sites, data stays on this phone. Try code KLE00015.</div>
+  <main>
+
+    <!-- 1. Enter code -->
+    <section id="s-code">
+      <div class="slots" id="slotBox"></div>
+      <div id="slotMsg"></div>
+      <div>
+        <label for="code">Employee code</label>
+        <input id="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KLE00015" maxlength="16">
+      </div>
+      <div id="codeErr"></div>
+      <button class="btn teal" id="goCode">Continue</button>
+      <div class="spacer"></div>
+      <p class="note">Shared phone? Each person enters their own code. The app returns to this screen after every attendance.</p>
+      <a class="link" href="#" id="resetDemo" hidden>Reset demo data</a>
+    </section>
+
+    <!-- 2. Choose state + site -->
+    <section id="s-site" hidden>
+      <div class="who"><b id="whoName"></b><span id="whoCode"></span></div>
+      <div class="slots" id="slotBox2"></div>
+      <div>
+        <label for="state">State you are working in today</label>
+        <select id="state"></select>
+      </div>
+      <div>
+        <label for="site">Site</label>
+        <select id="site"></select>
+      </div>
+      <div id="gpsMsg"></div>
+      <div id="pinWrap" hidden>
+        <label for="pin">Registration PIN (from office)</label>
+        <input id="pin" inputmode="numeric" autocomplete="off" maxlength="10">
+      </div>
+      <div id="siteErr"></div>
+      <div class="spacer"></div>
+      <button class="btn" id="goCam" disabled>Take attendance photo</button>
+      <button class="btn line" id="back1">Cancel</button>
+    </section>
+
+    <!-- 3. Camera -->
+    <section id="s-cam" hidden>
+      <div class="cam">
+        <video id="vid" playsinline muted></video>
+        <div class="oval" id="oval"></div>
+        <div class="camtop" id="camTop">Stand near the vehicle so it is visible behind you</div>
+        <div class="camtip" id="camTip">Starting camera…</div>
+      </div>
+      <button class="btn line" id="back2">Cancel</button>
+    </section>
+
+    <!-- 4. Result -->
+    <section id="s-res" hidden>
+      <div class="res" id="resBox"></div>
+      <div class="spacer"></div>
+      <button class="btn teal" id="next">Next person</button>
+      <p class="note" id="autoNote"></p>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script>
+{
+/* ========= SETTINGS: paste your Apps Script web app URL here. Empty = demo mode. ========= */
+const API_URL = '';
+const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+/* ========================================================================================= */
+
+const $ = id => document.getElementById(id);
+const DEMO = !API_URL;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const deviceId = store.get('hz_dev', null) || (() => { const id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase(); store.set('hz_dev', id); return id; })();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let cfg = null, offset = 0, emp = null, pos = null, watchId = null, stream = null, loopOn = false, autoT = null;
+
+/* ---------- time (India) ---------- */
+const istNow = () => new Date(Date.now() + offset);
+const istHM = d => d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+const istDate = d => d.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });
+const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+const fmt12 = hm => { let [h, m] = hm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+function openSlot() { if (!cfg) return null; const t = istHM(istNow()); return cfg.slots.find(s => t >= s.start && t < s.end) || null; }
+
+function drawSlots(boxId, done) {
+  if (!cfg) return;
+  const t = toMin(istHM(istNow()));
+  $(boxId).innerHTML = cfg.slots.map(s => {
+    const isDone = done && done.includes(s.name), open = t >= toMin(s.start) && t < toMin(s.end);
+    const cls = isDone ? 'done' : open ? 'open' : '';
+    const tag = isDone ? 'Marked ✓' : open ? 'Open now' : t < toMin(s.start) ? 'Opens later' : 'Closed';
+    const a = fmt12(s.start), b = fmt12(s.end), rng = a.slice(-2) === b.slice(-2) ? a.slice(0, -3) + '–' + b : a + '–' + b;
+    return `<div class="slot ${cls}"><small>${esc(s.name)}</small><strong>${rng}</strong><div class="tag">${tag}</div></div>`;
+  }).join('');
+}
+function tick() {
+  const d = istNow(); $('clk').textContent = fmt12(istHM(d)); $('dte').textContent = istDate(d);
+  if (!$('s-code').hidden) {
+    drawSlots('slotBox');
+    const s = openSlot();
+    $('slotMsg').innerHTML = !cfg ? '' : s ? `<div class="msg ok">${esc(s.name)} attendance is open until ${fmt12(s.end)}.</div>`
+      : `<div class="msg warn">Attendance is closed now. It opens ${cfg.slots.map(x => fmt12(x.start) + '–' + fmt12(x.end)).join(' and ')}.</div>`;
+  }
+}
+
+/* ---------- API (real or demo) ---------- */
+async function api(action, body = {}) {
+  if (DEMO) return demoApi(action, body);
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, device: deviceId + ' ' + navigator.userAgent.slice(0, 80), ...body }) });
+  if (!r.ok) throw new Error('Server not reachable (' + r.status + ')');
+  return r.json();
+}
+
+/* ---------- screens ---------- */
+function show(id) { ['s-code', 's-site', 's-cam', 's-res'].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0); }
+const msg = (el, type, text) => $(el).innerHTML = text ? `<div class="msg ${type}">${esc(text)}</div>` : '';
+
+function resetAll() {
+  stopCam(); stopGps(); clearTimeout(autoT);
+  emp = null; pos = null; $('code').value = ''; $('pin').value = '';
+  msg('codeErr'); msg('siteErr'); msg('gpsMsg');
+  show('s-code'); tick();
+}
+
+async function boot() {
+  $('demoBar').hidden = !DEMO; $('resetDemo').hidden = !DEMO;
+  try {
+    cfg = await api('config');
+    offset = new Date(cfg.serverTime).getTime() - Date.now();
+  } catch (e) { msg('codeErr', 'bad', 'Cannot reach the server. Check mobile data and reopen the app.'); }
+  tick();
+  if (!boot.started) { boot.started = true; setInterval(tick, 15000); }
+  loadModels();
+}
+
+$('goCode').onclick = async () => {
+  const code = $('code').value.toUpperCase().replace(/\s+/g, '');
+  if (!code) return msg('codeErr', 'bad', 'Enter your employee code.');
+  if (!cfg) return boot();
+  $('goCode').disabled = true; $('goCode').innerHTML = '<span class="spin"></span>Checking…';
+  try {
+    const r = await api('lookup', { code });
+    if (!r.ok) return msg('codeErr', 'bad', r.error);
+    emp = r; msg('codeErr');
+    openSite();
+  } catch (e) { msg('codeErr', 'bad', e.message); }
+  finally { $('goCode').disabled = false; $('goCode').textContent = 'Continue'; }
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('goCode').click(); });
+
+function openSite() {
+  $('whoName').textContent = emp.name;
+  $('whoCode').textContent = emp.code + (emp.enrolled ? '' : ' · first time: face registration');
+  drawSlots('slotBox2', emp.doneToday);
+  const states = [...new Set(cfg.sites.map(s => s.state))].sort();
+  const last = store.get('hz_state_' + emp.code, null);
+  const pick = states.includes(last) ? last : states.includes(emp.homeState) ? emp.homeState : states[0];
+  $('state').innerHTML = states.map(s => `<option ${s === pick ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  $('pinWrap').hidden = emp.enrolled || !cfg.enrollNeedsPin;
+  $('goCam').textContent = emp.enrolled ? 'Take attendance photo' : 'Register my face';
+  fillSites(); show('s-site'); startGps(); checkReady();
+}
+
+function sitesSorted() {
+  const list = cfg.sites.filter(s => s.state === $('state').value)
+    .map(s => ({ ...s, d: pos ? km(pos.lat, pos.lng, s.lat, s.lng) : null }));
+  if (pos) list.sort((a, b) => a.d - b.d);
+  return list;
+}
+function fillSites() {
+  const keep = $('site').value;
+  const list = sitesSorted();
+  $('site').innerHTML = list.map(s => `<option value="${esc(s.site)}" ${s.site === keep ? 'selected' : ''}>${esc(s.site)}${s.d != null ? ' · ' + s.d.toFixed(1) + ' km' : ''}</option>`).join('');
+}
+$('state').onchange = () => { store.set('hz_state_' + emp.code, $('state').value); $('site').value = ''; fillSites(); checkReady(); };
+$('site').onchange = checkReady;
+
+function curSite() { return cfg.sites.find(s => s.state === $('state').value && s.site === $('site').value); }
+
+function checkReady() {
+  const s = curSite(), slot = openSlot();
+  let ok = true;
+  if (!pos) { msg('gpsMsg', 'info', 'Getting your GPS location… keep location ON.'); ok = false; }
+  else if (s) {
+    const d = km(pos.lat, pos.lng, s.lat, s.lng);
+    if (d > s.radiusKm && !DEMO) { msg('gpsMsg', 'bad', `You are ${d.toFixed(1)} km from this site. You must be within ${s.radiusKm} km.`); ok = false; }
+    else msg('gpsMsg', d > s.radiusKm ? 'warn' : 'ok', `${d > s.radiusKm ? 'Demo: outside area, ' : 'Inside site area, '}${d.toFixed(1)} km from site centre · GPS ±${Math.round(pos.acc)} m`);
+  }
+  if (!s) ok = false;
+  if (emp.enrolled) {
+    if (!slot) { msg('siteErr', 'warn', 'Attendance is closed now. Come back in the next time window.'); ok = false; }
+    else if (emp.doneToday.includes(slot.name)) { msg('siteErr', 'ok', `${slot.name} attendance is already marked today.`); ok = false; }
+    else msg('siteErr');
+  } else msg('siteErr', 'info', 'First time: we will save your face once. Look straight at the camera in good light.');
+  $('goCam').disabled = !ok;
+}
+
+/* ---------- GPS ---------- */
+function startGps() {
+  stopGps();
+  if (!navigator.geolocation) return msg('gpsMsg', 'bad', 'This phone does not give GPS location to the app.');
+  watchId = navigator.geolocation.watchPosition(p => {
+    const first = !pos;
+    pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+    if (first) fillSites(); checkReady();
+  }, err => {
+    msg('gpsMsg', 'bad', err.code === 1 ? 'Location permission is blocked. Allow location for this app in phone settings.' : 'GPS not available. Go to open sky and turn location ON.');
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+}
+function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+function km(a, b, c, d) { const R = 6371, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+
+/* ---------- Face models ---------- */
+let modelsReady = null;
+function loadModels() {
+  if (modelsReady) return modelsReady;
+  if (!window.faceapi) return modelsReady = Promise.reject(new Error('Face module did not load. Check internet.'));
+  modelsReady = Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+  ]);
+  modelsReady.catch(() => { modelsReady = null; });
+  return modelsReady;
+}
+
+/* ---------- Camera + liveness ---------- */
+$('goCam').onclick = async () => {
+  show('s-cam'); $('camTip').textContent = 'Starting camera…'; $('oval').className = 'oval';
+  $('camTop').textContent = emp.enrolled ? 'Stand near the vehicle so it is visible behind you' : 'Face registration: plain background is fine';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    $('vid').srcObject = stream; await $('vid').play();
+  } catch (e) { return fail('Camera not available', 'Allow camera permission for this app and try again.'); }
+  $('camTip').textContent = 'Loading face check…';
+  try { await loadModels(); } catch (e) { return fail('Face check could not load', 'Check internet and try again.'); }
+  runLiveness();
+};
+$('back1').onclick = resetAll;
+$('back2').onclick = () => { stopCam(); show('s-site'); };
+$('next').onclick = resetAll;
+
+function stopCam() { loopOn = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+const ear = eye => { const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y); return (d(eye[1], eye[5]) + d(eye[2], eye[4])) / (2 * d(eye[0], eye[3])); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function runLiveness() {
+  const v = $('vid'), opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
+  let base = 0, closed = false, started = Date.now();
+  loopOn = true;
+  while (loopOn) {
+    const r = await faceapi.detectSingleFace(v, opts).withFaceLandmarks();
+    if (!loopOn) return;
+    if (!r) { $('oval').className = 'oval'; $('camTip').textContent = 'Look at the camera. Keep your face inside the circle.'; base = 0; closed = false; }
+    else if (r.detection.box.width < v.videoWidth * 0.16) { $('oval').className = 'oval seen'; $('camTip').textContent = 'Come a little closer'; }
+    else {
+      $('oval').className = 'oval seen';
+      const e = (ear(r.landmarks.getLeftEye()) + ear(r.landmarks.getRightEye())) / 2;
+      base = Math.max(base * 0.98, e);
+      if (!closed) { $('camTip').textContent = 'Now blink your eyes once'; if (base > 0.2 && e < base * 0.72) closed = true; }
+      else if (e > base * 0.88) { $('oval').className = 'oval ok'; $('camTip').textContent = 'Hold still…'; loopOn = false; await wait(350); return capture(); }
+    }
+    if (Date.now() - started > 45000) { loopOn = false; return fail('Face not detected', 'Use good light, remove helmet/mask/dark glasses and try again.'); }
+    await wait(90);
+  }
+}
+
+async function capture() {
+  const v = $('vid');
+  const shots = emp.enrolled ? 1 : 3, descs = [];
+  let photo = null;
+  for (let i = 0; i < shots; i++) {
+    const r = await faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
+    if (r) { descs.push(Array.from(r.descriptor)); if (!photo) photo = snap(v); }
+    if (i < shots - 1) { $('camTip').textContent = `Saving face ${i + 2} of ${shots}…`; await wait(400); }
+  }
+  stopCam();
+  if (!descs.length) return fail('Face not clear', 'Hold the phone steady in good light and try again.');
+  const descriptor = descs[0].map((_, k) => descs.reduce((a, d) => a + d[k], 0) / descs.length);
+  show('s-res'); $('resBox').className = 'res'; $('resBox').innerHTML = '<p><span class="spin" style="border-color:#ccc;border-top-color:#0b5d63"></span>Saving…</p>';
+  const s = curSite();
+  try {
+    if (!emp.enrolled) {
+      const r = await api('enroll', { code: emp.code, descriptor, photo, pin: $('pin').value });
+      if (!r.ok) return fail('Registration failed', r.error);
+      emp.enrolled = true;
+      result(true, 'Face registered', `${esc(r.message)} Now take your attendance photo.`, photo, null, 'Take attendance now', () => openSite());
+    } else {
+      const r = await api('checkin', { code: emp.code, state: s.state, site: s.site, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor, live: true, photo });
+      if (!r.ok) return fail('Attendance not accepted', r.error, photo);
+      result(true, 'Attendance marked', '', photo, [['Name', r.name], ['Code', r.code], ['Slot', r.slot], ['Time', fmt12(r.time) + ', ' + r.date],
+        ['Site', r.site], ['Distance', r.distanceKm + ' km from centre'], ['Face match', r.match + '%']]);
+    }
+  } catch (e) { fail('Could not save', e.message + '. Check mobile data and try again.', photo); }
+}
+
+function snap(v) {
+  const W = 480, H = Math.round(W * v.videoHeight / v.videoWidth), band = 74;
+  const c = document.createElement('canvas'); c.width = W; c.height = H + band;
+  const x = c.getContext('2d');
+  x.drawImage(v, 0, 0, W, H);
+  x.fillStyle = '#0b5d63'; x.fillRect(0, H, W, band);
+  x.fillStyle = '#fff'; x.font = 'bold 17px Inter, sans-serif';
+  const s = curSite() || {};
+  x.fillText(`${emp.code} · ${emp.name}`.slice(0, 48), 10, H + 22);
+  x.font = '14px Inter, sans-serif';
+  x.fillText(`${s.site || ''}, ${s.state || ''}`.slice(0, 60), 10, H + 43);
+  x.fillText(`${pos ? pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5) + ' ±' + Math.round(pos.acc) + 'm' : 'GPS n/a'} · ${istDate(istNow())} ${fmt12(istHM(istNow()))}`, 10, H + 63);
+  return c.toDataURL('image/jpeg', 0.6);
+}
+
+function result(ok, title, text, photo, rows, btn, onBtn) {
+  show('s-res');
+  $('resBox').className = 'res ' + (ok ? 'ok' : 'bad');
+  $('resBox').innerHTML = `<div class="ic">${ok ? '✓' : '!'}</div><h2>${esc(title)}</h2>${text ? `<p>${text}</p>` : ''}
+    ${photo ? `<img src="${photo}" alt="Attendance photo">` : ''}
+    ${rows ? `<dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}`;
+  $('next').textContent = btn || 'Next person';
+  $('next').onclick = onBtn || resetAll;
+  clearTimeout(autoT);
+  if (!onBtn) { $('autoNote').textContent = 'Returns to start in 20 seconds for the next person.'; autoT = setTimeout(resetAll, 20000); }
+  else $('autoNote').textContent = '';
+}
+function fail(title, why, photo) { stopCam(); result(false, title, esc(why), photo, null, 'Try again', () => { if (emp) openSite(); else resetAll(); }); }
+
+/* ---------- DEMO backend (only when API_URL is empty) ---------- */
+const DEMO_EMP = [['KLE00015', 'Ramesh Kumar', 'Karnataka'], ['KLE00016', 'Suresh Patil', 'Karnataka'],
+  ['MPI00021', 'Vijay Singh', 'Madhya Pradesh'], ['TNS00007', 'Prakash Rao', 'Tamil Nadu']];
+const DEMO_SITES = [{ state: 'Karnataka', site: 'Gulbarga - NH50 stretch', lat: 17.3297, lng: 76.8343, radiusKm: 30 },
+  { state: 'Karnataka', site: 'Bidar - NH65 stretch', lat: 17.9104, lng: 77.5199, radiusKm: 30 },
+  { state: 'Madhya Pradesh', site: 'Indore - NH52 stretch', lat: 22.7196, lng: 75.8577, radiusKm: 30 },
+  { state: 'Tamil Nadu', site: 'Salem - NH44 stretch', lat: 11.6643, lng: 78.1460, radiusKm: 30 }];
+const DEMO_SLOTS = [{ name: 'Morning', start: '10:00', end: '11:00' }, { name: 'Afternoon', start: '14:00', end: '15:00' }];
+function demoApi(action, b) {
+  const db = store.get('hz_demo', { faces: {}, att: [] });
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const slot = openSlot() || { name: 'Demo slot' };
+  const e = DEMO_EMP.find(x => x[0] === String(b.code || '').toUpperCase());
+  if (action === 'config') {
+    // In demo the time window is "always open" so you can try it any time.
+    const t = istHM(new Date()), h = t.slice(0, 2);
+    const slots = DEMO_SLOTS.some(s => t >= s.start && t < s.end) ? DEMO_SLOTS : [...DEMO_SLOTS, { name: 'Demo slot', start: h + ':00', end: (+h === 23 ? '23:59' : String(+h + 1).padStart(2, '0') + ':00') }];
+    return { ok: true, serverTime: new Date().toISOString(), today, slots, states: [], sites: DEMO_SITES, enrollNeedsPin: false };
+  }
+  if (!e) return { ok: false, error: 'Employee code not found. Demo codes: ' + DEMO_EMP.map(x => x[0]).join(', ') };
+  if (action === 'lookup') return { ok: true, code: e[0], name: e[1], homeState: e[2], enrolled: !!db.faces[e[0]],
+    doneToday: db.att.filter(a => a.date === today && a.code === e[0]).map(a => a.slot), slots: cfg.slots };
+  if (action === 'enroll') { db.faces[e[0]] = b.descriptor; store.set('hz_demo', db); return { ok: true, message: 'Face registered for ' + e[1] + '.' }; }
+  if (action === 'checkin') {
+    const ref = db.faces[e[0]]; if (!ref) return { ok: false, error: 'Face not registered yet.' };
+    const fd = Math.sqrt(ref.reduce((a, v, i) => a + (v - b.descriptor[i]) ** 2, 0));
+    if (fd > 0.5) return { ok: false, error: `Face does not match employee ${e[0]} (score ${fd.toFixed(2)}).` };
+    if (db.att.some(a => a.date === today && a.code === e[0] && a.slot === slot.name)) return { ok: false, error: slot.name + ' attendance already marked today.' };
+    const s = DEMO_SITES.find(x => x.site === b.site), d = km(b.lat, b.lng, s.lat, s.lng), time = istHM(new Date());
+    db.att.push({ date: today, time, slot: slot.name, code: e[0] }); store.set('hz_demo', db);
+    return { ok: true, name: e[1], code: e[0], slot: slot.name, time, date: today, site: s.site, distanceKm: +d.toFixed(1), match: Math.round((1 - fd) * 100) };
+  }
+  return { ok: false, error: 'Unknown action' };
+}
+$('resetDemo').onclick = ev => { ev.preventDefault(); store.set('hz_demo', { faces: {}, att: [] }); msg('codeErr', 'ok', 'Demo data cleared.'); };
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+}
+</script>
+</body>
+</html>
