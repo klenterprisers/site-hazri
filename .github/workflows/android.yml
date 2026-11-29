@@ -105,7 +105,7 @@ jobs:
               <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
               <application
-                  android:label="Site Hazri"
+                  android:label="KLERP"
                   android:icon="@mipmap/ic_launcher"
                   android:allowBackup="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -309,14 +309,19 @@ jobs:
         env:
           KS_PASS: ${{ secrets.HAZRI_KEYSTORE_PASSWORD }}
         run: |
-          gradle assembleRelease --no-daemon --stacktrace
+          gradle assembleRelease bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../klerp.apk
           cp app/build/outputs/apk/release/app-release.apk ../site-hazri.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../klerp-playstore.aab
 
       - name: Publish download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Site Hazri Android 1.0.${{ github.run_number }}
-          body: Install site-hazri.apk on Android phones.
-          files: site-hazri.apk
+          name: KLERP Android 1.0.${{ github.run_number }}
+          body: Install klerp.apk on Android phones. klerp-playstore.aab is for Google Play Console.
+          files: |
+            klerp.apk
+            site-hazri.apk
+            klerp-playstore.aab
           make_latest: true
