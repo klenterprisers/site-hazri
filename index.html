@@ -90,6 +90,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
       <button class="btn teal" id="goCode">Continue</button>
       <div class="spacer"></div>
       <p class="note">Shared phone? Each person enters their own code. The app returns to this screen after every attendance.</p>
+      <div class="msg info" id="getApp" hidden>Use the Site Hazri Android app. It blocks fake GPS. Download: <a id="apkLink" href="#" target="_blank" rel="noopener">site-hazri.apk</a></div>
       <a class="link" href="#" id="resetDemo" hidden>Reset demo data</a>
     </section>
 
@@ -146,8 +147,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzULB0B-dyyDaU4jdcBgxPy
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
 /* ========================================================================================= */
 
+const APK_URL = 'https://github.com/klenterprisers/site-hazri/releases/latest/download/site-hazri.apk';
 const $ = id => document.getElementById(id);
 const DEMO = !API_URL;
+const NATIVE = window.HazriNative || null;   // present only inside the Site Hazri Android app
+const APP_VER = NATIVE ? 'android-' + NATIVE.version() : 'web';
+let mockDetected = false, gpsTimer = null;
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const deviceId = store.get('hz_dev', null) || (() => { const id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase(); store.set('hz_dev', id); return id; })();
@@ -188,7 +193,8 @@ function tick() {
 async function api(action, body = {}) {
   if (DEMO) return demoApi(action, body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, device: deviceId + ' ' + navigator.userAgent.slice(0, 80), ...body }) });
+    body: JSON.stringify({ action, device: deviceId + ' ' + APP_VER + ' ' + navigator.userAgent.slice(0, 70),
+      native: !!NATIVE, mock: mockDetected, ...body }) });
   if (!r.ok) throw new Error('Server not reachable (' + r.status + ')');
   return r.json();
 }
@@ -206,6 +212,8 @@ function resetAll() {
 
 async function boot() {
   $('demoBar').hidden = !DEMO; $('resetDemo').hidden = !DEMO;
+  $('getApp').hidden = !!NATIVE || DEMO; $('apkLink').href = APK_URL;
+  if (NATIVE) $('code').placeholder = 'KLE00015';
   try {
     cfg = await api('config');
     offset = new Date(cfg.serverTime).getTime() - Date.now();
@@ -260,6 +268,10 @@ $('site').onchange = checkReady;
 function curSite() { return cfg.sites.find(s => s.state === $('state').value && s.site === $('site').value); }
 
 function checkReady() {
+  if (mockDetected) {
+    msg('gpsMsg', 'bad', 'Fake GPS app detected on this phone. Turn off or uninstall the fake location app, then close and reopen Site Hazri.');
+    $('goCam').disabled = true; return;
+  }
   const s = curSite(), slot = openSlot();
   let ok = true;
   if (!pos) { msg('gpsMsg', 'info', 'Getting your GPS location… keep location ON.'); ok = false; }
@@ -280,6 +292,21 @@ function checkReady() {
 /* ---------- GPS ---------- */
 function startGps() {
   stopGps();
+  if (NATIVE) {
+    // Android app: real GPS from the phone, with fake-GPS detection
+    const read = () => {
+      let o = {};
+      try { o = JSON.parse(NATIVE.getLocation()); } catch (e) {}
+      if (o.mock) { mockDetected = true; pos = null; return checkReady(); }
+      if (!o.perm) return msg('gpsMsg', 'bad', 'Location permission is off. Allow location for Site Hazri in phone settings.');
+      if (o.lat == null) return msg('gpsMsg', 'info', o.gpsOn === false ? 'Turn ON location (GPS) on this phone.' : 'Getting your GPS location… stay in open sky.');
+      const first = !pos;
+      pos = { lat: o.lat, lng: o.lng, acc: o.acc };
+      if (first) fillSites(); checkReady();
+    };
+    read(); gpsTimer = setInterval(read, 1500);
+    return;
+  }
   if (!navigator.geolocation) return msg('gpsMsg', 'bad', 'This phone does not give GPS location to the app.');
   watchId = navigator.geolocation.watchPosition(p => {
     const first = !pos;
@@ -289,7 +316,7 @@ function startGps() {
     msg('gpsMsg', 'bad', err.code === 1 ? 'Location permission is blocked. Allow location for this app in phone settings.' : 'GPS not available. Go to open sky and turn location ON.');
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
-function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(gpsTimer); gpsTimer = null; }
 function km(a, b, c, d) { const R = 6371, r = x => x * Math.PI / 180;
   const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 
