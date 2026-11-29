@@ -92,6 +92,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
       <p class="note">Shared phone? Each person enters their own code. The app returns to this screen after every attendance.</p>
       <div class="msg info" id="getApp" hidden>Use the KLERP Android app. It blocks fake GPS. Download: <a id="apkLink" href="#" target="_blank" rel="noopener">klerp.apk</a></div>
       <a class="link" href="#" id="resetDemo" hidden>Reset demo data</a>
+      <p class="note" id="ver">Web v5</p>
     </section>
 
     <!-- 2. Choose state + site -->
@@ -139,6 +140,17 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nu
   </main>
 </div>
 
+<script>
+// Show any hidden error on screen so a screenshot tells us what went wrong
+(function () {
+  function show(t) {
+    var el = document.getElementById('codeErr');
+    if (el) el.innerHTML = '<div class="msg bad">App error: ' + String(t).replace(/[<>&]/g, '') + '</div>';
+  }
+  window.addEventListener('error', function (e) { show((e.message || 'error') + ' @' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { show(e.reason && e.reason.message ? e.reason.message : e.reason); });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <script>
 {
@@ -213,6 +225,7 @@ function resetAll() {
 async function boot() {
   $('demoBar').hidden = !DEMO; $('resetDemo').hidden = !DEMO;
   $('getApp').hidden = !!NATIVE || DEMO; $('apkLink').href = APK_URL;
+  $('ver').textContent = 'Web v5 · ' + APP_VER + ' · ' + deviceId;
   if (NATIVE) $('code').placeholder = 'KLE00015';
   tick();
   await loadConfig();
